@@ -1,28 +1,40 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class Product {
 	
+	private static final BigDecimal HUNDRED = new BigDecimal("100");
+	private static final BigDecimal DISCOUNT = new BigDecimal("0.95");
+	private static final BigDecimal DISCOUNT_THRESHOLD = new BigDecimal("500");
+
 	String name;
-	double unitPrice;
-	double gst;
+	BigDecimal unitPrice;
+	BigDecimal gst;
 	int quantity;
 	
-	public Product(String name, double unitPrice, double gst,int quantity) {
+	public Product(String name, double unitPrice, double gst, int quantity) {
 		this.name = name;
-		this.unitPrice = unitPrice;
-		this.gst = gst;
+		this.unitPrice = BigDecimal.valueOf(unitPrice);
+		this.gst = BigDecimal.valueOf(gst);
 		this.quantity = quantity;
 	}
-	
-	public double getPrice() {
-		double total = unitPrice*quantity*(1+gst/100);
-		if(unitPrice >= 500) {
-			total *= 0.95;   //Applied 5% discount
+
+	private BigDecimal chargeableUnitPrice() {
+		BigDecimal price = unitPrice.setScale(2, RoundingMode.HALF_UP);
+		if (price.compareTo(DISCOUNT_THRESHOLD) >= 0) {
+			price = price.multiply(DISCOUNT).setScale(2, RoundingMode.HALF_UP); // Applied 5% discount
 		}
-		return total;
+		return price;
 	}
 	
-	public double getGstAmount() {
-		return unitPrice*gst/100*quantity;
+	public BigDecimal getPrice() {
+		BigDecimal line = chargeableUnitPrice().multiply(BigDecimal.valueOf(quantity));
+		return line.add(getGstAmount()).setScale(2, RoundingMode.HALF_UP);
+	}
+	
+	public BigDecimal getGstAmount() {
+		BigDecimal line = chargeableUnitPrice().multiply(BigDecimal.valueOf(quantity));
+		return line.multiply(gst).divide(HUNDRED, 2, RoundingMode.HALF_UP);
 	}
 
 }

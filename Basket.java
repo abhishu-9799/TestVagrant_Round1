@@ -1,3 +1,5 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 
 public class Basket {
@@ -9,11 +11,15 @@ public class Basket {
 	}
 	
 	public Product getProductWithMaxGst() {
-		double maxGst = 0;
-		Product maxGstProduct = null;
-		for(Product product : products) {
-			double gstAmount = product.getGstAmount();
-			if(gstAmount > maxGst) {
+		if (products.isEmpty()) {
+			return null;
+		}
+		Product maxGstProduct = products.get(0);
+		BigDecimal maxGst = maxGstProduct.getGstAmount();
+		for (int i = 1; i < products.size(); i++) {
+			Product product = products.get(i);
+			BigDecimal gstAmount = product.getGstAmount();
+			if (gstAmount.compareTo(maxGst) > 0) {
 				maxGst = gstAmount;
 				maxGstProduct = product;
 			}
@@ -21,12 +27,12 @@ public class Basket {
 		return maxGstProduct;
 	}
 	
-	public double getTotalPrice() {
-		double totalPrice = 0;
-		for(Product product : products) {
-			totalPrice += product.getPrice();
+	public BigDecimal getTotalPrice() {
+		BigDecimal totalPrice = BigDecimal.ZERO;
+		for (Product product : products) {
+			totalPrice = totalPrice.add(product.getPrice());
 		}
-		return totalPrice;
+		return totalPrice.setScale(2, RoundingMode.HALF_UP);
 	}
 
 }
